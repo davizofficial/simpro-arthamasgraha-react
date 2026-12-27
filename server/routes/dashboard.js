@@ -1,11 +1,11 @@
 export default function registerDashboard(app, { db, logActivity, pushNotification, getUserPermissions }) {
-  app.get('/api/dashboard', (req, res) => {
+  app.get('/api/dashboard', async (req, res) => {
     try {
-      const activeProjectsCount = db.prepare("SELECT count(*) as c FROM projects WHERE status = 'aktif'").get().c;
-      const finishedProjectsCount = db.prepare("SELECT count(*) as c FROM projects WHERE status = 'selesai'").get().c;
-      const totalProjectsCount = db.prepare('SELECT count(*) as c FROM projects').get().c;
+      const activeProjectsCount = (await db.prepare("SELECT count(*) as c FROM projects WHERE status = 'aktif'").get()).c;
+      const finishedProjectsCount = (await db.prepare("SELECT count(*) as c FROM projects WHERE status = 'selesai'").get()).c;
+      const totalProjectsCount = (await db.prepare('SELECT count(*) as c FROM projects').get()).c;
 
-      const totals = db
+      const totals = await db
         .prepare(
           'SELECT COALESCE(SUM(budget), 0) as total_budget, COALESCE(SUM(spent), 0) as total_spent FROM projects'
         )
@@ -29,9 +29,9 @@ export default function registerDashboard(app, { db, logActivity, pushNotificati
         budgetStatusBg = 'bg-amber-500';
       }
 
-      const projects = db.prepare('SELECT * FROM projects ORDER BY id ASC').all();
+      const projects = await db.prepare('SELECT * FROM projects ORDER BY id ASC').all();
 
-      const catRows = db
+      const catRows = await db
         .prepare(
           "SELECT category, COALESCE(SUM(amount), 0) as total FROM project_transactions WHERE type = 'expense' GROUP BY category"
         )
@@ -49,14 +49,14 @@ export default function registerDashboard(app, { db, logActivity, pushNotificati
         total: r.total,
       }));
 
-      const pendingSurveys = db
+      const pendingSurveys = await db
         .prepare("SELECT * FROM site_surveys WHERE status IN ('pending', 'review') ORDER BY id DESC")
         .all();
-      const criticalStock = db.prepare('SELECT * FROM materials WHERE stock <= minimum_stock').all();
-      const pendingRequests = db
+      const criticalStock = await db.prepare('SELECT * FROM materials WHERE stock <= minimum_stock').all();
+      const pendingRequests = await db
         .prepare("SELECT count(*) as c FROM material_requests WHERE status = 'pending'")
         .get().c;
-      const recentActivities = db.prepare('SELECT * FROM activity_logs ORDER BY id DESC LIMIT 30').all();
+      const recentActivities = await db.prepare('SELECT * FROM activity_logs ORDER BY id DESC LIMIT 30').all();
 
       const seeFinance = req.user.can('finance.view');
       const money = (v) => (seeFinance ? v : 0);

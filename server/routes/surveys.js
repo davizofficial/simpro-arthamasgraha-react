@@ -1,5 +1,5 @@
 export default function registerSurveys(app, { db, logActivity, pushNotification, getUserPermissions }) {
-  app.get('/api/site-surveys', (req, res) => {
+  app.get('/api/site-surveys', async (req, res) => {
     const { status = 'semua' } = req.query;
     try {
       let query = 'SELECT * FROM site_surveys';
@@ -9,14 +9,14 @@ export default function registerSurveys(app, { db, logActivity, pushNotification
         params.push(status);
       }
       query += ' ORDER BY id DESC';
-      const surveys = db.prepare(query).all(...params);
+      const surveys = await db.prepare(query).all(...params);
       res.json({ success: true, count: surveys.length, data: surveys });
     } catch (err) {
       res.status(500).json({ success: false, error: err.message });
     }
   });
 
-  app.post('/api/site-surveys', (req, res) => {
+  app.post('/api/site-surveys', async (req, res) => {
     const { project_id, project_name, area_size, elevation, soil_type, contour, accessibility, user_name } = req.body;
     if (!project_name || !soil_type || !accessibility) {
       return res.status(400).json({ success: false, error: 'Nama proyek, jenis tanah, dan aksesibilitas wajib diisi' });
@@ -27,7 +27,7 @@ export default function registerSurveys(app, { db, logActivity, pushNotification
         INSERT INTO site_surveys (project_id, project_name, user_name, area_size, elevation, soil_type, contour, accessibility, status, reviewer_notes, date)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', NULL, ?)
       `);
-      const info = stmt.run(
+      const info = await stmt.run(
         project_id || 1,
         project_name,
         user_name || 'Pengawas Lapangan',
@@ -39,8 +39,8 @@ export default function registerSurveys(app, { db, logActivity, pushNotification
         today
       );
 
-      logActivity(user_name || 'Pengawas Lapangan', 'Mengajukan survei lokasi baru untuk ditinjau', project_name);
-      pushNotification(`Survei Baru Diajukan`, `${project_name} menunggu validasi teknis direksi`, 'approval');
+      await logActivity(user_name || 'Pengawas Lapangan', 'Mengajukan survei lokasi baru untuk ditinjau', project_name);
+      await pushNotification(`Survei Baru Diajukan`, `${project_name} menunggu validasi teknis direksi`, 'approval');
 
       res.status(201).json({
         success: true,
@@ -52,25 +52,25 @@ export default function registerSurveys(app, { db, logActivity, pushNotification
     }
   });
 
-  app.patch('/api/site-surveys/:id/status', (req, res) => {
+  app.patch('/api/site-surveys/:id/status', async (req, res) => {
     const { id } = req.params;
     const { status, reviewer_notes, user_name } = req.body;
     try {
-      const survey = db.prepare('SELECT * FROM site_surveys WHERE id = ?').get(id);
+      const survey = await db.prepare('SELECT * FROM site_surveys WHERE id = ?').get(id);
       if (!survey) return res.status(404).json({ success: false, error: 'Survei tidak ditemukan' });
 
-      db.prepare('UPDATE site_surveys SET status = ?, reviewer_notes = ? WHERE id = ?').run(
+      await db.prepare('UPDATE site_surveys SET status = ?, reviewer_notes = ? WHERE id = ?').run(
         status || 'approved',
         reviewer_notes || 'ACC Direksi',
         id
       );
 
-      logActivity(
+      await logActivity(
         user_name || 'Owner / Direktur Utama',
         `Memvalidasi survei proyek (${status}): ${survey.project_name}`,
         reviewer_notes || 'ACC'
       );
-      pushNotification(
+      await pushNotification(
         `Survei ${status === 'approved' ? 'Disetujui' : 'Direvisi'}`,
         `${survey.project_name}: ${reviewer_notes || 'ACC Direksi'}`,
         'approval'
