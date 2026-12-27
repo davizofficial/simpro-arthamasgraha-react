@@ -5,11 +5,17 @@ export const ActivityMonitoringFeed = ({ activities = [], onRefresh, isRefreshin
   const [searchTerm, setSearchTerm] = useState('');
   const [visibleCount, setVisibleCount] = useState(8);
 
+  const parseDateValue = (dateVal) => {
+    if (dateVal instanceof Date) return dateVal;
+    const raw = String(dateVal);
+    return new Date(raw.includes('T') ? raw : raw.replace(' ', 'T'));
+  };
+
   const getRelativeTime = (dateStr) => {
     if (!dateStr) return '';
     try {
       const now = new Date();
-      const date = new Date(dateStr.replace(' ', 'T'));
+      const date = parseDateValue(dateStr);
       const diffSec = Math.floor((now.getTime() - date.getTime()) / 1000);
 
       if (diffSec < 60) return 'Baru saja';
@@ -29,7 +35,7 @@ export const ActivityMonitoringFeed = ({ activities = [], onRefresh, isRefreshin
   const formatExactTime = (dateStr) => {
     if (!dateStr) return '';
     try {
-      const date = new Date(dateStr.replace(' ', 'T'));
+      const date = parseDateValue(dateStr);
       return (
         date.toLocaleDateString('id-ID', {
           day: '2-digit',
@@ -229,23 +235,13 @@ export const ActivityMonitoringFeed = ({ activities = [], onRefresh, isRefreshin
       className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden"
       aria-label="Monitoring Aktivitas Staf"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 p-5 bg-gradient-to-r from-slate-50 via-white to-blue-50/20">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 p-5 bg-slate-50/70">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-800 text-white shadow-2xs">
             <i className="fa-solid fa-chart-line text-base"></i>
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-base font-extrabold text-slate-900 font-display">Monitoring Aktivitas Akun & Staf</h3>
-
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
-                <span>Live Feed</span>
-              </span>
-            </div>
+            <h3 className="text-base font-semibold text-slate-900 font-display">Monitoring Aktivitas Akun & Staf</h3>
             <p className="mt-0.5 text-xs font-medium text-slate-500">
               Pelacakan transparan sesi login, logout, dan pengoperasian fitur oleh staf CV. Arthamas Graha.
             </p>

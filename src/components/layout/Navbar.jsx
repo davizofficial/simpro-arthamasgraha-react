@@ -110,14 +110,11 @@ export const Navbar = ({ onToggleSidebar }) => {
               title="Notifikasi"
             >
               <i
-                className={`${unreadCount > 0 ? 'fa-solid fa-bell text-amber-500 animate-bell-ring' : 'fa-regular fa-bell text-slate-500'} text-base md:text-lg`}
+                className={`${unreadCount > 0 ? 'fa-solid fa-bell text-amber-500' : 'fa-regular fa-bell text-slate-500'} text-base md:text-lg`}
               />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px]">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                  <span className="relative inline-flex min-w-[18px] h-[18px] px-1 bg-rose-600 text-white text-[10px] font-bold rounded-full items-center justify-center ring-2 ring-white shadow-xs leading-none">
-                    {unreadCount > 99 ? '99+' : unreadCount}
-                  </span>
+                <span className="absolute -top-1 -right-1 inline-flex min-w-[18px] h-[18px] px-1 bg-rose-600 text-white text-[10px] font-bold rounded-full items-center justify-center ring-2 ring-white shadow-xs leading-none">
+                  {unreadCount > 99 ? '99+' : unreadCount}
                 </span>
               )}
             </Link>

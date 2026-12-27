@@ -53,9 +53,10 @@ export default function registerDashboard(app, { db, logActivity, pushNotificati
         .prepare("SELECT * FROM site_surveys WHERE status IN ('pending', 'review') ORDER BY id DESC")
         .all();
       const criticalStock = await db.prepare('SELECT * FROM materials WHERE stock <= minimum_stock').all();
-      const pendingRequests = await db
+      const pendingRequestsRow = await db
         .prepare("SELECT count(*) as c FROM material_requests WHERE status = 'pending'")
-        .get().c;
+        .get();
+      const pendingRequests = pendingRequestsRow?.c ?? 0;
       const recentActivities = await db.prepare('SELECT * FROM activity_logs ORDER BY id DESC LIMIT 30').all();
 
       const seeFinance = req.user.can('finance.view');
