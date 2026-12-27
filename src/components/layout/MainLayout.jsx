@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
 import Footer from './Footer';
+import { AiChatBubble } from '../common/AiChatBubble';
 
 export const MainLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -31,13 +32,14 @@ export const MainLayout = () => {
             id="main-content"
             tabIndex={-1}
             key={location.pathname}
-            className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0 focus:outline-none animate-fade-in"
+            className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0 focus:outline-none motion-page"
           >
             <Outlet />
           </main>
           <Footer />
         </div>
       </div>
+      <AiChatBubble />
     </div>
   );
 };

@@ -35,6 +35,16 @@ export const dashboardService = {
   getSummary: (role = 'owner') => api.get('/dashboard', { params: { role } }),
 };
 
+export const aiService = {
+  summarize: (projectId = null) => api.post('/ai/summarize', projectId ? { project_id: Number(projectId) } : {}),
+  chat: (message, projectId = null, history = []) =>
+    api.post('/ai/chat', {
+      message,
+      ...(projectId ? { project_id: Number(projectId) } : {}),
+      history,
+    }),
+};
+
 export const projectService = {
   getAll: (params) => api.get('/projects', { params }),
   getById: (id) => api.get(`/projects/${id}`),

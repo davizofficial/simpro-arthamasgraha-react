@@ -1,8 +1,11 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import compression from 'compression';
 import cookieParser from 'cookie-parser';
+import swaggerUi from 'swagger-ui-express';
 import { config } from './config.js';
+import { swaggerSpec } from './swagger.js';
 import { createActivityHelpers } from './context.js';
 import { createAuthenticate } from './security/auth.js';
 import { createPolicyMiddleware } from './security/policy.js';
@@ -23,16 +26,22 @@ import registerFinance from './routes/finance.js';
 import registerDocuments from './routes/documents.js';
 import registerReports from './routes/reports.js';
 import registerActivity from './routes/activity.js';
+import registerAi from './routes/ai.js';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
-export function createApp(db) {
+export function createApp(db, options = {}) {
   const app = express();
   const helpers = createActivityHelpers(db);
-  const deps = { db, ...helpers };
+  const deps = { db, ...helpers, ...(options.aiClient !== undefined ? { aiClient: options.aiClient } : {}) };
 
   app.disable('x-powered-by');
-  app.use(helmet());
+  app.use(compression());
+  app.use(
+    helmet({
+      contentSecurityPolicy: false,
+    })
+  );
   app.use(
     cors({
       origin: (origin, cb) => cb(null, !origin || config.corsOrigins.includes(origin)),
@@ -66,6 +75,9 @@ export function createApp(db) {
     next();
   });
 
+  app.get('/api-docs.json', (_req, res) => res.json(swaggerSpec));
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, { customSiteTitle: 'SIMPRO API Docs' }));
+
   const authenticate = createAuthenticate(db, helpers.getUserPermissions);
   app.use('/api', createPolicyMiddleware(authenticate), validateBody, bindIdentity);
 
@@ -85,6 +97,7 @@ export function createApp(db) {
     registerDocuments,
     registerReports,
     registerActivity,
+    registerAi,
   ].forEach((register) => register(app, deps));
 
   app.use('/api', (_req, res) => res.status(404).json({ success: false, error: 'Endpoint tidak ditemukan' }));
