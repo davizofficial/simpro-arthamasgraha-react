@@ -1,17 +1,17 @@
 export default function registerFinance(app, { db, logActivity, pushNotification, getUserPermissions }) {
-  app.get(['/api/finance', '/api/keuangan/kas'], (req, res) => {
+  app.get(['/api/finance', '/api/keuangan/kas'], async (req, res) => {
     try {
-      const transactions = db.prepare('SELECT * FROM project_transactions ORDER BY id DESC').all();
-      const expRow = db
+      const transactions = await db.prepare('SELECT * FROM project_transactions ORDER BY id DESC').all();
+      const expRow = await db
         .prepare("SELECT COALESCE(SUM(amount), 0) as s FROM project_transactions WHERE type = 'expense'")
         .get();
       const totalExpense = expRow.s;
-      const incomeRow = db
+      const incomeRow = await db
         .prepare("SELECT COALESCE(SUM(amount), 0) as s FROM project_transactions WHERE type = 'income'")
         .get();
       const totalIncome = incomeRow.s;
 
-      const catRows = db
+      const catRows = await db
         .prepare(
           "SELECT category, COALESCE(SUM(amount), 0) as s FROM project_transactions WHERE type = 'expense' GROUP BY category"
         )
@@ -35,13 +35,13 @@ export default function registerFinance(app, { db, logActivity, pushNotification
     }
   });
 
-  app.post('/api/finance/transactions', (req, res) => {
+  app.post('/api/finance/transactions', async (req, res) => {
     const { project_id, category, description, amount, type = 'expense' } = req.body;
     if (!project_id || !category || !amount || amount <= 0) {
       return res.status(400).json({ success: false, error: 'Proyek, pos biaya, dan nominal valid wajib diisi' });
     }
     try {
-      const project = db.prepare('SELECT name, project_code FROM projects WHERE id = ?').get(project_id);
+      const project = await db.prepare('SELECT name, project_code FROM projects WHERE id = ?').get(project_id);
       if (!project) return res.status(404).json({ success: false, error: 'Proyek tidak ditemukan' });
 
       const today = new Date().toISOString().split('T')[0];
@@ -49,7 +49,7 @@ export default function registerFinance(app, { db, logActivity, pushNotification
         INSERT INTO project_transactions (project_id, project_name, category, description, amount, date, type)
         VALUES (?, ?, ?, ?, ?, ?, ?)
       `);
-      const info = stmt.run(
+      const info = await stmt.run(
         project_id,
         project.name,
         category,
@@ -60,10 +60,10 @@ export default function registerFinance(app, { db, logActivity, pushNotification
       );
 
       if (type === 'expense') {
-        db.prepare('UPDATE projects SET spent = spent + ? WHERE id = ?').run(parseFloat(amount), project_id);
+        await db.prepare('UPDATE projects SET spent = spent + ? WHERE id = ?').run(parseFloat(amount), project_id);
       }
 
-      logActivity(
+      await logActivity(
         'Keuangan',
         `Membukukan pengeluaran kas Rp ${parseFloat(amount).toLocaleString('id-ID')} untuk ${project.project_code}`,
         description

@@ -1,5 +1,5 @@
 export default function registerMaterials(app, { db, logActivity, pushNotification, getUserPermissions }) {
-  app.get(['/api/materials', '/api/logistik/materials'], (req, res) => {
+  app.get(['/api/materials', '/api/logistik/materials'], async (req, res) => {
     const { search = '', low_stock } = req.query;
     try {
       let query = 'SELECT * FROM materials WHERE 1=1';
@@ -16,26 +16,26 @@ export default function registerMaterials(app, { db, logActivity, pushNotificati
       }
 
       query += ' ORDER BY id ASC';
-      const materials = db.prepare(query).all(...params);
+      const materials = await db.prepare(query).all(...params);
       res.json({ success: true, count: materials.length, data: materials });
     } catch (err) {
       res.status(500).json({ success: false, error: err.message });
     }
   });
 
-  app.post('/api/materials', (req, res) => {
+  app.post('/api/materials', async (req, res) => {
     const { name, stock, unit, minimum_stock, price_per_unit, specification, supplier } = req.body;
     if (!name || !unit || !price_per_unit) {
       return res.status(400).json({ success: false, error: 'Nama material, satuan, dan harga per unit wajib diisi' });
     }
     try {
-      const count = db.prepare('SELECT count(*) as c FROM materials').get().c;
+      const count = (await db.prepare('SELECT count(*) as c FROM materials').get()).c;
       const code = `MAT-${(count + 1).toString().padStart(3, '0')}`;
       const stmt = db.prepare(`
         INSERT INTO materials (code, name, stock, unit, minimum_stock, price_per_unit, specification, supplier)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
       `);
-      const info = stmt.run(
+      const info = await stmt.run(
         code,
         name,
         parseInt(stock) || 0,
@@ -45,7 +45,7 @@ export default function registerMaterials(app, { db, logActivity, pushNotificati
         specification || 'SNI',
         supplier || 'Distributor'
       );
-      logActivity('Logistik', `Menambahkan katalog material baru: ${name}`, `${stock || 0} ${unit}`);
+      await logActivity('Logistik', `Menambahkan katalog material baru: ${name}`, `${stock || 0} ${unit}`);
       res.status(201).json({
         success: true,
         message: 'Material berhasil ditambahkan ke inventori gudang!',

@@ -1,16 +1,16 @@
 export default function registerReports(app, { db, logActivity, pushNotification, getUserPermissions }) {
-  app.get('/api/reports', (req, res) => {
+  app.get('/api/reports', async (req, res) => {
     try {
-      const setRows = db.prepare('SELECT key, value FROM system_settings').all();
+      const setRows = await db.prepare('SELECT key, value FROM system_settings').all();
       const company = Object.fromEntries(setRows.map((r) => [r.key, r.value]));
 
-      const totals = db
+      const totals = await db
         .prepare(
           'SELECT count(*) as total_projects, COALESCE(SUM(budget), 0) as total_rab, COALESCE(SUM(spent), 0) as total_realisasi, COALESCE(AVG(progress), 0) as avg_progress FROM projects'
         )
         .get();
-      const projects = db.prepare('SELECT * FROM projects ORDER BY id ASC').all();
-      const recentProgress = db.prepare('SELECT * FROM progress_reports ORDER BY id DESC LIMIT 10').all();
+      const projects = await db.prepare('SELECT * FROM projects ORDER BY id ASC').all();
+      const recentProgress = await db.prepare('SELECT * FROM progress_reports ORDER BY id DESC LIMIT 10').all();
 
       res.json({
         success: true,
