@@ -50,6 +50,13 @@ describe('Swagger OpenAPI & Health Check', () => {
     expect(res.body.paths['/ai/summarize']).toBeDefined();
     expect(res.body.paths['/ai/chat']).toBeDefined();
   });
+
+  it('GET /api-docs mengembalikan halaman HTML Swagger UI', async () => {
+    const res = await request(app).get('/api-docs');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/html/);
+    expect(res.text).toContain('/api-docs.json');
+  });
 });
 
 describe('Integrasi Groq AI Endpoints', () => {

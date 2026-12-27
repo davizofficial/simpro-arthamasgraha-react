@@ -3,7 +3,6 @@ import cors from 'cors';
 import helmet from 'helmet';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
-import swaggerUi from 'swagger-ui-express';
 import { config } from './config.js';
 import { swaggerSpec } from './swagger.js';
 import { createActivityHelpers } from './context.js';
@@ -30,6 +29,40 @@ import registerAi from './routes/ai.js';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
+function isOriginAllowed(origin, req) {
+  if (!origin) return true;
+  if (config.corsOrigins.includes(origin)) return true;
+  const host = req?.headers?.['x-forwarded-host'] || req?.headers?.host;
+  if (host && (origin === `https://${host}` || origin === `http://${host}`)) return true;
+  if (process.env.VERCEL_URL && origin === `https://${process.env.VERCEL_URL}`) return true;
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL && origin === `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) {
+    return true;
+  }
+  return false;
+}
+
+const SWAGGER_HTML = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIMPRO API Docs</title>
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" />
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script>
+    window.onload = function () {
+      window.ui = SwaggerUIBundle({
+        url: '/api-docs.json',
+        dom_id: '#swagger-ui',
+      });
+    };
+  </script>
+</body>
+</html>`;
+
 export function createApp(db, options = {}) {
   const app = express();
   const helpers = createActivityHelpers(db);
@@ -42,18 +75,18 @@ export function createApp(db, options = {}) {
       contentSecurityPolicy: false,
     })
   );
-  app.use(
+  app.use((req, res, next) =>
     cors({
-      origin: (origin, cb) => cb(null, !origin || config.corsOrigins.includes(origin)),
+      origin: (origin, cb) => cb(null, isOriginAllowed(origin, req)),
       credentials: true,
-    })
+    })(req, res, next)
   );
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
 
   app.use((req, res, next) => {
     const origin = req.headers.origin;
-    if (!SAFE_METHODS.has(req.method) && origin && !config.corsOrigins.includes(origin)) {
+    if (!SAFE_METHODS.has(req.method) && !isOriginAllowed(origin, req)) {
       return res.status(403).json({ success: false, error: 'Origin tidak diizinkan' });
     }
     next();
@@ -76,7 +109,7 @@ export function createApp(db, options = {}) {
   });
 
   app.get('/api-docs.json', (_req, res) => res.json(swaggerSpec));
-  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, { customSiteTitle: 'SIMPRO API Docs' }));
+  app.get(['/api-docs', '/api-docs/'], (_req, res) => res.type('html').send(SWAGGER_HTML));
 
   const authenticate = createAuthenticate(db, helpers.getUserPermissions);
   app.use('/api', createPolicyMiddleware(authenticate), validateBody, bindIdentity);
