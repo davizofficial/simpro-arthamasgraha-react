@@ -15,6 +15,7 @@ const ProjectDetailPage = lazy(() => import('./pages/ProjectDetailPage'));
 const ProgressPage = lazy(() => import('./pages/ProgressPage'));
 const MaterialsPage = lazy(() => import('./pages/MaterialsPage'));
 const MaterialRequestsPage = lazy(() => import('./pages/MaterialRequestsPage'));
+const MaterialApprovalsPage = lazy(() => import('./pages/MaterialApprovalsPage'));
 const EquipmentsPage = lazy(() => import('./pages/EquipmentsPage'));
 const FinancePage = lazy(() => import('./pages/FinancePage'));
 const DocumentsPage = lazy(() => import('./pages/DocumentsPage'));
@@ -143,10 +144,26 @@ export function App() {
                 }
               />
               <Route
+                path="warehouse"
+                element={
+                  <ProtectedRoute permission="materials.view">
+                    <MaterialsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="material-requests"
                 element={
                   <ProtectedRoute permission="material_requests.view">
                     <MaterialRequestsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="material-requests/approvals"
+                element={
+                  <ProtectedRoute permission="material_requests.edit">
+                    <MaterialApprovalsPage />
                   </ProtectedRoute>
                 }
               />
