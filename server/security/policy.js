@@ -56,6 +56,9 @@ export const routePolicy = [
   rule('GET', '/(notifications|notifikasi)', 'auth'),
   rule('PATCH', '/(notifications|notifikasi)/read-all', 'auth'),
   rule('PATCH', `/(notifications|notifikasi)/${id}/read`, 'auth'),
+
+  rule('POST', '/ai/summarize', 'dashboard.view'),
+  rule('POST', '/ai/chat', 'dashboard.view'),
 ];
 
 export const findPolicy = (method, path) => routePolicy.find((r) => r.method === method && r.regex.test(path));
