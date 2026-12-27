@@ -43,7 +43,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
       permission: 'clients.view',
     },
     {
-      name: 'Survei Lokasi',
+      name: 'Pengajuan Survei',
       path: '/site-surveys',
       iconClass: 'fa-solid fa-map-location-dot',
       permission: 'site-surveys.view',
@@ -69,7 +69,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
       permission: 'progress.view',
     },
     {
-      name: 'Logistik & Material',
+      name: 'Stok Gudang',
       path: '/materials',
       iconClass: 'fa-solid fa-boxes-stacked',
       permission: 'materials.view',
@@ -79,6 +79,12 @@ export const Sidebar = ({ isOpen, onClose }) => {
       path: '/material-requests',
       iconClass: 'fa-solid fa-clipboard-list',
       permission: 'material_requests.view',
+    },
+    {
+      name: 'Validasi Material',
+      path: '/material-requests/approvals',
+      iconClass: 'fa-solid fa-check-double',
+      permission: 'material_requests.edit',
       badge: pendingMaterialRequests > 0 ? pendingMaterialRequests : null,
       badgeColor: 'bg-blue-100 text-blue-900 border border-blue-300',
     },
