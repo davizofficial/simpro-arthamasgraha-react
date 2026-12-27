@@ -18,12 +18,12 @@ export default function registerAuth(app, { db, logActivity, getUserPermissions 
     message: { success: false, error: 'Terlalu banyak percobaan login. Coba lagi beberapa menit lagi.' },
   });
 
-  app.post('/api/auth/login', loginLimiter, (req, res) => {
+  app.post('/api/auth/login', loginLimiter, async (req, res) => {
     const { username, email, password } = req.body;
     const identifier = String(username || email || '').trim();
 
-    const user = db
-      .prepare('SELECT * FROM users WHERE username = ? COLLATE NOCASE OR email = ? COLLATE NOCASE')
+    const user = await db
+      .prepare('SELECT * FROM users WHERE LOWER(username) = LOWER(?) OR LOWER(email) = LOWER(?)')
       .get(identifier, identifier);
 
     const passwordOk = bcrypt.compareSync(password, user ? user.password : DUMMY_HASH);
@@ -35,8 +35,8 @@ export default function registerAuth(app, { db, logActivity, getUserPermissions 
       return res.status(403).json({ success: false, error: 'Akun Anda dinonaktifkan oleh administrator' });
     }
 
-    const permissions = getUserPermissions(user.role);
-    requestContext.run({ user: { name: user.name } }, () =>
+    const permissions = await getUserPermissions(user.role);
+    await requestContext.run({ user: { name: user.name } }, () =>
       logActivity(user.name, 'Melakukan login ke sistem SIMPRO', user.role_label)
     );
 
@@ -58,33 +58,33 @@ export default function registerAuth(app, { db, logActivity, getUserPermissions 
     });
   });
 
-  app.post('/api/auth/logout', (req, res) => {
-    const user = resolveUser(db, getUserPermissions, req);
+  app.post('/api/auth/logout', async (req, res) => {
+    const user = await resolveUser(db, getUserPermissions, req);
     if (user) {
-      requestContext.run({ user }, () => logActivity(user.name, 'Melakukan logout dari sistem SIMPRO', user.roleLabel));
+      await requestContext.run({ user }, () => logActivity(user.name, 'Melakukan logout dari sistem SIMPRO', user.roleLabel));
     }
     clearSessionCookie(res);
     res.json({ success: true, message: 'Sesi berhasil diakhiri' });
   });
 
-  app.get('/api/auth/me', (req, res) => {
+  app.get('/api/auth/me', async (req, res) => {
     res.json({ success: true, user: publicUser(req.user) });
   });
 
-  app.post('/api/auth/change-password', (req, res) => {
+  app.post('/api/auth/change-password', async (req, res) => {
     const { current_password, new_password } = req.body;
-    const row = db.prepare('SELECT password FROM users WHERE id = ?').get(req.user.id);
+    const row = await db.prepare('SELECT password FROM users WHERE id = ?').get(req.user.id);
     if (!row || !bcrypt.compareSync(current_password, row.password)) {
       return res.status(400).json({ success: false, error: 'Kata sandi saat ini tidak sesuai' });
     }
     if (current_password === new_password) {
       return res.status(400).json({ success: false, error: 'Kata sandi baru harus berbeda dari yang lama' });
     }
-    db.prepare('UPDATE users SET password = ? WHERE id = ?').run(
+    await db.prepare('UPDATE users SET password = ? WHERE id = ?').run(
       bcrypt.hashSync(new_password, BCRYPT_ROUNDS),
       req.user.id
     );
-    logActivity(req.user.name, 'Mengganti kata sandi akun', req.user.roleLabel);
+    await logActivity(req.user.name, 'Mengganti kata sandi akun', req.user.roleLabel);
     res.json({ success: true, message: 'Kata sandi berhasil diperbarui' });
   });
 }

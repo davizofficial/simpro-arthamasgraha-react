@@ -1,0 +1,246 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model SystemSetting {
+  key   String @id
+  value String
+
+  @@map("system_settings")
+}
+
+model Role {
+  id          Int              @id @default(autoincrement())
+  name        String           @unique
+  label       String
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id    Int              @id @default(autoincrement())
+  name  String           @unique
+  roles RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       Int        @map("role_id")
+  permissionId Int        @map("permission_id")
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_has_permissions")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  username  String   @unique
+  email     String   @unique
+  password  String
+  role      String
+  roleLabel String   @map("role_label")
+  avatar    String
+  status    String   @default("Aktif")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("users")
+}
+
+model Client {
+  id            Int       @id @default(autoincrement())
+  name          String
+  company       String
+  category      String
+  contactPerson String    @map("contact_person")
+  phone         String
+  email         String?
+  address       String?
+  status        String    @default("Aktif")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  projects      Project[]
+
+  @@map("clients")
+}
+
+model Project {
+  id               Int                  @id @default(autoincrement())
+  projectCode      String               @unique @map("project_code")
+  name             String
+  location         String
+  clientId         Int?                 @map("client_id")
+  clientName       String               @map("client_name")
+  contractValue    Float                @map("contract_value")
+  budget           Float
+  spent            Float                @default(0)
+  progress         Float                @default(0)
+  targetProgress   Float                @default(50) @map("target_progress")
+  deviasi          String?              @default("+0.0%")
+  startDate        String               @map("start_date")
+  endDate          String               @map("end_date")
+  manager          String
+  description      String?
+  status           String               @default("aktif")
+  createdAt        DateTime             @default(now()) @map("created_at")
+  client           Client?              @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  siteSurveys      SiteSurvey[]
+  materialRequests MaterialRequest[]
+  equipments       Equipment[]
+  transactions     ProjectTransaction[]
+  documents        ProjectDocument[]
+  progressReports  ProgressReport[]
+
+  @@map("projects")
+}
+
+model SiteSurvey {
+  id            Int      @id @default(autoincrement())
+  projectId     Int?     @map("project_id")
+  projectName   String   @map("project_name")
+  userName      String   @map("user_name")
+  areaSize      Float    @map("area_size")
+  elevation     String?
+  soilType      String   @map("soil_type")
+  contour       String
+  accessibility String
+  status        String   @default("pending")
+  reviewerNotes String?  @map("reviewer_notes")
+  date          String
+  createdAt     DateTime @default(now()) @map("created_at")
+  project       Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@map("site_surveys")
+}
+
+model Material {
+  id               Int               @id @default(autoincrement())
+  code             String            @unique
+  name             String
+  stock            Int               @default(0)
+  unit             String
+  minimumStock     Int               @default(100) @map("minimum_stock")
+  pricePerUnit     Float             @map("price_per_unit")
+  specification    String?
+  supplier         String?
+  createdAt        DateTime          @default(now()) @map("created_at")
+  materialRequests MaterialRequest[]
+
+  @@map("materials")
+}
+
+model MaterialRequest {
+  id           Int       @id @default(autoincrement())
+  projectId    Int?      @map("project_id")
+  projectName  String    @map("project_name")
+  materialId   Int?      @map("material_id")
+  materialName String    @map("material_name")
+  materialUnit String    @map("material_unit")
+  pricePerUnit Float     @map("price_per_unit")
+  quantity     Int
+  totalPrice   Float     @map("total_price")
+  status       String    @default("pending")
+  requestedBy  String    @map("requested_by")
+  approvedBy   String?   @map("approved_by")
+  notes        String?
+  date         String
+  createdAt    DateTime  @default(now()) @map("created_at")
+  project      Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  material     Material? @relation(fields: [materialId], references: [id], onDelete: SetNull)
+
+  @@map("material_requests")
+}
+
+model Equipment {
+  id                 Int      @id @default(autoincrement())
+  code               String   @unique
+  name               String
+  status             String   @default("Tersedia di Pool")
+  currentProjectId   Int?     @map("current_project_id")
+  currentProjectName String?  @map("current_project_name")
+  borrowedAt         String?  @map("borrowed_at")
+  condition          String   @default("Prima / Operasional")
+  dailyCost          Float    @map("daily_cost")
+  operator           String?
+  createdAt          DateTime @default(now()) @map("created_at")
+  currentProject     Project? @relation(fields: [currentProjectId], references: [id], onDelete: SetNull)
+
+  @@map("equipments")
+}
+
+model ProjectTransaction {
+  id          Int      @id @default(autoincrement())
+  projectId   Int?     @map("project_id")
+  projectName String   @map("project_name")
+  category    String
+  description String
+  amount      Float
+  date        String
+  type        String   @default("expense")
+  createdAt   DateTime @default(now()) @map("created_at")
+  project     Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@map("project_transactions")
+}
+
+model ProjectDocument {
+  id         Int      @id @default(autoincrement())
+  name       String
+  category   String
+  projectId  Int?     @map("project_id")
+  projectName String  @map("project_name")
+  size       String
+  uploadedBy String   @map("uploaded_by")
+  date       String
+  createdAt  DateTime @default(now()) @map("created_at")
+  project    Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@map("project_documents")
+}
+
+model ProgressReport {
+  id           Int      @id @default(autoincrement())
+  projectId    Int      @map("project_id")
+  projectName  String   @map("project_name")
+  weekNumber   Int      @map("week_number")
+  progress     Float
+  progressGain Float    @default(2.5) @map("progress_gain")
+  notes        String
+  issues       String?
+  reporter     String
+  date         String
+  createdAt    DateTime @default(now()) @map("created_at")
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("progress_reports")
+}
+
+model ActivityLog {
+  id        Int      @id @default(autoincrement())
+  user      String
+  action    String
+  target    String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("activity_logs")
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  judul     String
+  pesan     String
+  tipe      String   @default("info")
+  waktu     String   @default("Baru saja")
+  dibaca    Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("notifications")
+}

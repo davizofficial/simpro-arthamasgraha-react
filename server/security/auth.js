@@ -29,16 +29,16 @@ const extractToken = (req) => {
   return req.cookies?.[config.cookieName] || null;
 };
 
-export const resolveUser = (db, getUserPermissions, req) => {
+export const resolveUser = async (db, getUserPermissions, req) => {
   const token = extractToken(req);
   if (!token) return null;
   try {
     const payload = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] });
-    const row = db
+    const row = await db
       .prepare('SELECT id, name, username, email, role, role_label, avatar, status FROM users WHERE id = ?')
       .get(Number(payload.sub));
     if (!row || row.status !== 'Aktif') return null;
-    const permissions = getUserPermissions(row.role);
+    const permissions = await getUserPermissions(row.role);
     return {
       id: row.id,
       name: row.name,
@@ -68,15 +68,19 @@ export const publicUser = (user) => ({
   permissions: user.permissions,
 });
 
-export const createAuthenticate = (db, getUserPermissions) => (req, res, next) => {
-  const user = resolveUser(db, getUserPermissions, req);
-  if (!user) {
-    return res
-      .status(401)
-      .json({ success: false, error: 'Sesi tidak valid atau telah berakhir. Silakan login kembali.' });
+export const createAuthenticate = (db, getUserPermissions) => async (req, res, next) => {
+  try {
+    const user = await resolveUser(db, getUserPermissions, req);
+    if (!user) {
+      return res
+        .status(401)
+        .json({ success: false, error: 'Sesi tidak valid atau telah berakhir. Silakan login kembali.' });
+    }
+    req.user = user;
+    requestContext.run({ user }, next);
+  } catch (err) {
+    next(err);
   }
-  req.user = user;
-  requestContext.run({ user }, next);
 };
 
 export const authorize = (permission) => (req, res, next) => {
