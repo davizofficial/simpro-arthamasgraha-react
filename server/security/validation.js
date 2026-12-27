@@ -162,6 +162,24 @@ export const schemas = {
     size: optText(30),
     uploaded_by: optText(100),
   }),
+
+  'POST /ai/summarize': z.object({
+    project_id: int().nullish(),
+  }),
+
+  'POST /ai/chat': z.object({
+    message: text(1000, 2),
+    project_id: int().nullish(),
+    history: z
+      .array(
+        z.object({
+          role: z.enum(['user', 'assistant']),
+          content: text(1000, 1),
+        })
+      )
+      .max(12)
+      .optional(),
+  }),
 };
 
 const toSchemaKey = (method, path) => {
