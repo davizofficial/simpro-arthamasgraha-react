@@ -1,5 +1,5 @@
 export default function registerClients(app, { db, logActivity, pushNotification, getUserPermissions }) {
-  app.get('/api/clients', (req, res) => {
+  app.get('/api/clients', async (req, res) => {
     const { search = '', category = 'semua' } = req.query;
     try {
       let query = 'SELECT * FROM clients WHERE 1=1';
@@ -17,14 +17,14 @@ export default function registerClients(app, { db, logActivity, pushNotification
       }
 
       query += ' ORDER BY id ASC';
-      const clients = db.prepare(query).all(...params);
+      const clients = await db.prepare(query).all(...params);
       res.json({ success: true, count: clients.length, data: clients });
     } catch (err) {
       res.status(500).json({ success: false, error: err.message });
     }
   });
 
-  app.post('/api/clients', (req, res) => {
+  app.post('/api/clients', async (req, res) => {
     const { name, company, category, contact_person, phone, email, address, created_by } = req.body;
     if (!name || !contact_person || !phone) {
       return res.status(400).json({ success: false, error: 'Nama klien, PIC, dan nomor telepon wajib diisi' });
@@ -34,7 +34,7 @@ export default function registerClients(app, { db, logActivity, pushNotification
         INSERT INTO clients (name, company, category, contact_person, phone, email, address, status)
         VALUES (?, ?, ?, ?, ?, ?, ?, 'Aktif')
       `);
-      const info = stmt.run(
+      const info = await stmt.run(
         name,
         company || name,
         category || 'Swasta',
@@ -44,7 +44,7 @@ export default function registerClients(app, { db, logActivity, pushNotification
         address || ''
       );
       const clientName = name.trim();
-      logActivity(
+      await logActivity(
         created_by || 'Marketing & Klien',
         `Mendaftarkan mitra klien baru: ${clientName}`,
         `${category || 'Swasta'} • PIC: ${contact_person}`
@@ -69,14 +69,14 @@ export default function registerClients(app, { db, logActivity, pushNotification
     }
   });
 
-  app.delete('/api/clients/:id', (req, res) => {
+  app.delete('/api/clients/:id', async (req, res) => {
     const { id } = req.params;
     try {
-      const client = db.prepare('SELECT name FROM clients WHERE id = ?').get(id);
+      const client = await db.prepare('SELECT name FROM clients WHERE id = ?').get(id);
       if (!client) return res.status(404).json({ success: false, error: 'Klien tidak ditemukan' });
 
-      db.prepare('DELETE FROM clients WHERE id = ?').run(id);
-      logActivity('Admin Sistem', `Menghapus data klien: ${client.name}`, `ID #${id}`);
+      await db.prepare('DELETE FROM clients WHERE id = ?').run(id);
+      await logActivity('Admin Sistem', `Menghapus data klien: ${client.name}`, `ID #${id}`);
       res.json({ success: true, message: `Klien ${client.name} berhasil dihapus!` });
     } catch (err) {
       res.status(500).json({ success: false, error: err.message });
