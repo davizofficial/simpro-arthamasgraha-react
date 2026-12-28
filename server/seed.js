@@ -9,6 +9,7 @@ const BCRYPT_ROUNDS = 10;
 
 export function seedDatabase(db) {
   db.exec(`
+    DROP TABLE IF EXISTS user_has_permissions;
     DROP TABLE IF EXISTS role_has_permissions;
     DROP TABLE IF EXISTS permissions;
     DROP TABLE IF EXISTS roles;
@@ -64,6 +65,14 @@ export function seedDatabase(db) {
       avatar TEXT NOT NULL,
       status TEXT NOT NULL DEFAULT 'Aktif',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE user_has_permissions (
+      user_id INTEGER NOT NULL,
+      permission_id INTEGER NOT NULL,
+      PRIMARY KEY (user_id, permission_id),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (permission_id) REFERENCES permissions(id) ON DELETE CASCADE
     );
 
     -- 4. Clients

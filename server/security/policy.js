@@ -16,6 +16,9 @@ export const routePolicy = [
   rule('GET', '/users', 'users.view'),
   rule('POST', '/users', 'users.create'),
   rule('PATCH', `/users/${id}/status`, 'users.edit'),
+  rule('PUT', `/users/${id}/permissions`, 'users.edit'),
+  rule('GET', '/roles', 'users.view'),
+  rule('PUT', `/roles/${id}/permissions`, 'users.edit'),
 
   rule('GET', '/dashboard', 'dashboard.view'),
   rule('GET', '/reports', 'reports.view'),

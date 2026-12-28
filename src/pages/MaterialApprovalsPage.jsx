@@ -37,11 +37,10 @@ export const MaterialApprovalsPage = () => {
     setProcessingId(reqItem.id);
     setFeedback(null);
     try {
-      const res = await materialRequestService.updateStatus(
-        reqItem.id,
-        nextStatus,
-        user?.name || 'Direktur Utama'
-      );
+      const res = await materialRequestService.updateStatus(reqItem.id, {
+        status: nextStatus,
+        approved_by: user?.name || 'Direktur Utama',
+      });
       if (res.success) {
         setFeedback({
           type: 'success',

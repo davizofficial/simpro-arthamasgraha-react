@@ -162,7 +162,7 @@ export function App() {
               <Route
                 path="material-requests/approvals"
                 element={
-                  <ProtectedRoute permission="material_requests.edit">
+                  <ProtectedRoute permission="material_requests.approve">
                     <MaterialApprovalsPage />
                   </ProtectedRoute>
                 }

@@ -38,7 +38,7 @@ export const resolveUser = async (db, getUserPermissions, req) => {
       .prepare('SELECT id, name, username, email, role, role_label, avatar, status FROM users WHERE id = ?')
       .get(Number(payload.sub));
     if (!row || row.status !== 'Aktif') return null;
-    const permissions = await getUserPermissions(row.role);
+    const permissions = await getUserPermissions(row.role, row.id);
     return {
       id: row.id,
       name: row.name,

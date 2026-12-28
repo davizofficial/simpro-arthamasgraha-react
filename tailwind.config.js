@@ -43,10 +43,10 @@ export default {
         },
       },
       animation: {
-        'fade-in': 'fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        'fade-in-up': 'fadeInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        'scale-in': 'scaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        'slide-down': 'slideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        'fade-in': 'fadeIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        'fade-in-up': 'fadeInUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        'scale-in': 'scaleIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        'slide-down': 'slideDown 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards',
       }
     },
   },

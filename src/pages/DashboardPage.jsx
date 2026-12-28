@@ -17,14 +17,6 @@ export const DashboardPage = () => {
   const [error, setError] = useState(null);
   const [projectTab, setProjectTab] = useState('visual');
 
-  const getGreeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 11) return 'Selamat pagi';
-    if (hour < 15) return 'Selamat siang';
-    if (hour < 18) return 'Selamat sore';
-    return 'Selamat malam';
-  };
-
   const loadData = async (silent = false) => {
     if (!silent) setLoading(true);
     else setRefreshing(true);
@@ -62,17 +54,16 @@ export const DashboardPage = () => {
 
   const { stats, projects, categoriesData, pendingSurveys, recentActivities } = dashboardData;
   const isExecutive = can('finance.view');
-  const greeting = getGreeting();
   const totalExpenses = categoriesData ? categoriesData.reduce((acc, curr) => acc + curr.total, 0) : 0;
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="border-b border-slate-200 pb-5">
-        <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-          {greeting}, {user?.name}
+    <div className="space-y-6">
+      <div className="border-b border-slate-200 pb-4">
+        <h2 className="font-display text-2xl font-semibold tracking-tight text-slate-900">
+          Ringkasan Operasional Proyek
         </h2>
-        <p className="mt-1 text-sm font-medium text-slate-500">
-          Ringkasan kondisi proyek, grafik alokasi anggaran, dan pemantauan aktivitas staf CV. Arthamas Graha.
+        <p className="mt-1 text-sm text-slate-500">
+          Pemantauan progres fisik, realisasi anggaran, dan aktivitas staf CV. Arthamas Graha
         </p>
       </div>
 
@@ -80,60 +71,60 @@ export const DashboardPage = () => {
         <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Akses Cepat Eksekutif">
           <Link
             to="/reports"
-            className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-blue-400 hover:bg-blue-50/40 group"
+            className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 group"
           >
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-800 group-hover:bg-blue-800 group-hover:text-white transition">
-                <i className="fa-solid fa-file-invoice text-lg"></i>
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700 group-hover:bg-blue-900 group-hover:text-white transition-colors">
+                <i className="fa-solid fa-file-invoice text-base"></i>
               </span>
               <div>
-                <p className="text-sm font-extrabold text-slate-900">Laporan Proyek</p>
-                <p className="text-xs font-medium text-slate-500">Rekapitulasi fisik & cetak</p>
+                <p className="text-sm font-semibold text-slate-900">Laporan Proyek</p>
+                <p className="text-xs text-slate-500">Rekapitulasi fisik & cetak</p>
               </div>
             </div>
           </Link>
 
           <Link
             to="/finance"
-            className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-blue-400 hover:bg-blue-50/40 group"
+            className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 group"
           >
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-800 group-hover:bg-blue-800 group-hover:text-white transition">
-                <i className="fa-solid fa-chart-line text-lg"></i>
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700 group-hover:bg-blue-900 group-hover:text-white transition-colors">
+                <i className="fa-solid fa-chart-line text-base"></i>
               </span>
               <div>
-                <p className="text-sm font-extrabold text-slate-900">Keuangan</p>
-                <p className="text-xs font-medium text-slate-500">Pantau arus kas & RAB</p>
+                <p className="text-sm font-semibold text-slate-900">Keuangan</p>
+                <p className="text-xs text-slate-500">Pantau arus kas & RAB</p>
               </div>
             </div>
           </Link>
 
           <Link
             to="/site-surveys/approvals"
-            className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-blue-400 hover:bg-blue-50/40 group"
+            className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 group"
           >
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-800 group-hover:bg-blue-800 group-hover:text-white transition">
-                <i className="fa-solid fa-clipboard-check text-lg"></i>
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700 group-hover:bg-blue-900 group-hover:text-white transition-colors">
+                <i className="fa-solid fa-clipboard-check text-base"></i>
               </span>
               <div>
-                <p className="text-sm font-extrabold text-slate-900">Validasi Survei</p>
-                <p className="text-xs font-medium text-slate-500">{pendingSurveys?.length || 0} menunggu tinjauan</p>
+                <p className="text-sm font-semibold text-slate-900">Validasi Survei</p>
+                <p className="text-xs text-slate-500">{pendingSurveys?.length || 0} menunggu tinjauan</p>
               </div>
             </div>
           </Link>
 
           <Link
             to="/users"
-            className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-blue-400 hover:bg-blue-50/40 group"
+            className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 group"
           >
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-800 group-hover:bg-blue-800 group-hover:text-white transition">
-                <i className="fa-solid fa-users-gear text-lg"></i>
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700 group-hover:bg-blue-900 group-hover:text-white transition-colors">
+                <i className="fa-solid fa-users-gear text-base"></i>
               </span>
               <div>
-                <p className="text-sm font-extrabold text-slate-900">Pengguna</p>
-                <p className="text-xs font-medium text-slate-500">Kelola akun dan akses staf</p>
+                <p className="text-sm font-semibold text-slate-900">Pengguna</p>
+                <p className="text-xs text-slate-500">Kelola akun dan akses staf</p>
               </div>
             </div>
           </Link>
@@ -143,30 +134,30 @@ export const DashboardPage = () => {
       <section className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4" aria-label="Statistik Utama">
         <Link
           to="/projects?status=aktif"
-          className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-blue-300 hover:bg-blue-50/30"
+          className="rounded-xl border border-slate-200 bg-white p-5 transition hover:border-slate-300"
         >
           <div className="flex items-center justify-between">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Proyek Aktif</p>
-            <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center text-xs">
+            <p className="text-xs font-medium text-slate-500">Proyek Aktif</p>
+            <span className="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs">
               <i className="fa-solid fa-person-digging"></i>
             </span>
           </div>
-          <p className="mt-2 text-3xl font-display font-extrabold text-slate-900">{stats.active_projects}</p>
-          <p className="mt-1 text-xs font-semibold text-blue-800">Proyek sedang berjalan di lapangan</p>
+          <p className="mt-2 text-2xl font-display font-semibold text-slate-900">{stats.active_projects}</p>
+          <p className="mt-1 text-xs text-slate-500">Sedang berjalan di lapangan</p>
         </Link>
 
         <Link
           to="/projects?status=selesai"
-          className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-blue-300 hover:bg-blue-50/30"
+          className="rounded-xl border border-slate-200 bg-white p-5 transition hover:border-slate-300"
         >
           <div className="flex items-center justify-between">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Proyek Selesai</p>
-            <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs">
+            <p className="text-xs font-medium text-slate-500">Proyek Selesai</p>
+            <span className="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs">
               <i className="fa-solid fa-circle-check"></i>
             </span>
           </div>
-          <p className="mt-2 text-3xl font-display font-extrabold text-slate-900">{stats.finished_projects}</p>
-          <p className="mt-1 text-xs font-semibold text-emerald-700">Telah serah terima (BAST)</p>
+          <p className="mt-2 text-2xl font-display font-semibold text-slate-900">{stats.finished_projects}</p>
+          <p className="mt-1 text-xs text-slate-500">Telah serah terima (BAST)</p>
         </Link>
 
         {isExecutive ? (

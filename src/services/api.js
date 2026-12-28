@@ -104,6 +104,10 @@ export const userService = {
   getAll: () => api.get('/users'),
   create: (data) => api.post('/users', data),
   toggleStatus: (id) => api.patch(`/users/${id}/status`),
+  getRoles: () => api.get('/roles'),
+  updateRolePermissions: (roleName, permissions) => api.put(`/roles/${roleName}/permissions`, { permissions }),
+  updateUserPermissions: (id, permissions, reset = false) =>
+    api.put(`/users/${id}/permissions`, { permissions, reset }),
 };
 
 export const settingService = {

@@ -84,7 +84,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
       name: 'Validasi Material',
       path: '/material-requests/approvals',
       iconClass: 'fa-solid fa-check-double',
-      permission: 'material_requests.edit',
+      permission: 'material_requests.approve',
       badge: pendingMaterialRequests > 0 ? pendingMaterialRequests : null,
       badgeColor: 'bg-blue-100 text-blue-900 border border-blue-300',
     },

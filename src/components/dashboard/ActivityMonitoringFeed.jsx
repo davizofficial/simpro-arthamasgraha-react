@@ -53,7 +53,17 @@ export const ActivityMonitoringFeed = ({ activities = [], onRefresh, isRefreshin
   const categorizeActivity = (act) => {
     const text = `${act.action || ''} ${act.target || ''}`.toLowerCase();
 
-    if (text.includes('login')) {
+    if (text.includes('gagal masuk')) {
+      return {
+        category: 'session',
+        badge: 'Gagal Masuk',
+        badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
+        icon: 'fa-solid fa-triangle-exclamation',
+        iconBg: 'bg-rose-100 text-rose-700 border-rose-300',
+        avatarBg: 'bg-rose-600',
+      };
+    }
+    if (text.includes('login') || text.includes('berhasil masuk')) {
       return {
         category: 'session',
         badge: 'Login Sesi',
@@ -63,7 +73,7 @@ export const ActivityMonitoringFeed = ({ activities = [], onRefresh, isRefreshin
         avatarBg: 'bg-emerald-600',
       };
     }
-    if (text.includes('logout')) {
+    if (text.includes('logout') || text.includes('keluar')) {
       return {
         category: 'session',
         badge: 'Logout Sesi',
@@ -71,6 +81,26 @@ export const ActivityMonitoringFeed = ({ activities = [], onRefresh, isRefreshin
         icon: 'fa-solid fa-right-from-bracket',
         iconBg: 'bg-slate-100 text-slate-500 border-slate-300',
         avatarBg: 'bg-slate-500',
+      };
+    }
+    if (text.includes('kata sandi') || text.includes('password')) {
+      return {
+        category: 'session',
+        badge: 'Keamanan Akun',
+        badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
+        icon: 'fa-solid fa-key',
+        iconBg: 'bg-slate-100 text-slate-600 border-slate-300',
+        avatarBg: 'bg-slate-700',
+      };
+    }
+    if (text.includes('proyek') || text.includes('klien') || text.includes('mitra')) {
+      return {
+        category: 'project',
+        badge: 'Proyek & Klien',
+        badgeClass: 'bg-blue-50 text-blue-700 border-blue-200',
+        icon: 'fa-solid fa-diagram-project',
+        iconBg: 'bg-blue-100 text-blue-700 border-blue-300',
+        avatarBg: 'bg-blue-700',
       };
     }
     if (text.includes('survei')) {
@@ -93,7 +123,7 @@ export const ActivityMonitoringFeed = ({ activities = [], onRefresh, isRefreshin
         avatarBg: 'bg-blue-600',
       };
     }
-    if (text.includes('material') || text.includes('pengadaan')) {
+    if (text.includes('material') || text.includes('pengadaan') || text.includes('stok') || text.includes('gudang')) {
       return {
         category: 'logistic',
         badge: 'Logistik Material',
@@ -171,13 +201,15 @@ export const ActivityMonitoringFeed = ({ activities = [], onRefresh, isRefreshin
     const user = (act.user || '').toLowerCase();
     const target = (act.target || '').toLowerCase();
 
-    if (user.includes('owner') || user.includes('direktur')) return 'Direksi Utama';
+    if (user.includes('owner') || user.includes('direktur')) return 'Direktur Utama';
+    if (user.includes('it admin') || user.includes('admin')) return 'IT Admin';
+    if (user.includes('administrasi') || user.includes('rina')) return 'Administrasi & Legal';
     if (user.includes('pengawas') || user.includes('budi')) return 'Pengawas Lapangan';
-    if (user.includes('logistik') || user.includes('gudang')) return 'Logistik & Gudang';
-    if (user.includes('finance') || user.includes('keuangan')) return 'Keuangan & Akuntansi';
-    if (user.includes('konsultan')) return 'Konsultan Pengawas';
-    if (user.includes('marketing')) return 'Marketing & Klien';
-    if (user.includes('admin')) return 'Administrator';
+    if (user.includes('logistik') || user.includes('gudang') || user.includes('dedi')) return 'Logistik & Gudang';
+    if (user.includes('finance') || user.includes('keuangan') || user.includes('dewi')) return 'Keuangan & Akuntansi';
+    if (user.includes('konsultan') || user.includes('hendra')) return 'Konsultan Pengawas';
+    if (user.includes('marketing') || user.includes('sari')) return 'Marketing & Klien';
+    if (user.includes('asisten ai')) return 'Asisten AI';
 
     if (target.includes('sesi') || target.includes('pengawas')) return 'Staf Lapangan';
     return 'Staf SIMPRO';
@@ -267,33 +299,27 @@ export const ActivityMonitoringFeed = ({ activities = [], onRefresh, isRefreshin
 
       <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-slate-100 bg-slate-50/60 border-b border-slate-200 text-xs">
         <div className="p-3 px-4">
-          <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block">Total Aktivitas</span>
-          <p className="text-lg font-extrabold font-display text-slate-900 mt-0.5">
-            {counts.all} <span className="text-xs font-semibold text-slate-400">tercatat</span>
+          <span className="text-xs font-medium text-slate-500 block">Total aktivitas</span>
+          <p className="text-lg font-semibold font-display text-slate-900 mt-0.5">
+            {counts.all} <span className="text-xs font-normal text-slate-400">tercatat</span>
           </p>
         </div>
         <div className="p-3 px-4">
-          <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block">
-            Sesi Login / Logout
-          </span>
-          <p className="text-lg font-extrabold font-display text-emerald-700 mt-0.5">
-            {counts.session} <span className="text-xs font-semibold text-slate-400">riwayat</span>
+          <span className="text-xs font-medium text-slate-500 block">Sesi login / logout</span>
+          <p className="text-lg font-semibold font-display text-slate-900 mt-0.5">
+            {counts.session} <span className="text-xs font-normal text-slate-400">riwayat</span>
           </p>
         </div>
         <div className="p-3 px-4">
-          <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block">
-            Survei & Lapangan
-          </span>
-          <p className="text-lg font-extrabold font-display text-blue-800 mt-0.5">
-            {counts.project} <span className="text-xs font-semibold text-slate-400">aksi</span>
+          <span className="text-xs font-medium text-slate-500 block">Survei & lapangan</span>
+          <p className="text-lg font-semibold font-display text-slate-900 mt-0.5">
+            {counts.project} <span className="text-xs font-normal text-slate-400">aksi</span>
           </p>
         </div>
         <div className="p-3 px-4">
-          <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block">
-            Logistik & Keuangan
-          </span>
-          <p className="text-lg font-extrabold font-display text-indigo-700 mt-0.5">
-            {counts.logistic + counts.finance} <span className="text-xs font-semibold text-slate-400">transaksi</span>
+          <span className="text-xs font-medium text-slate-500 block">Logistik & keuangan</span>
+          <p className="text-lg font-semibold font-display text-slate-900 mt-0.5">
+            {counts.logistic + counts.finance} <span className="text-xs font-normal text-slate-400">transaksi</span>
           </p>
         </div>
       </div>
@@ -302,86 +328,57 @@ export const ActivityMonitoringFeed = ({ activities = [], onRefresh, isRefreshin
         <div className="flex flex-wrap items-center gap-1.5" role="tablist">
           <button
             onClick={() => setActiveFilter('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 ${
               activeFilter === 'all'
-                ? 'bg-blue-800 text-white shadow-xs'
+                ? 'bg-blue-900 text-white'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            <span>Semua</span>
-            <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${activeFilter === 'all' ? 'bg-blue-900 text-blue-100' : 'bg-slate-200 text-slate-700'}`}
-            >
-              {counts.all}
-            </span>
+            <span>Semua ({counts.all})</span>
           </button>
 
           <button
             onClick={() => setActiveFilter('session')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 ${
               activeFilter === 'session'
-                ? 'bg-blue-800 text-white shadow-xs'
+                ? 'bg-blue-900 text-white'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            <i className="fa-solid fa-user-clock text-[10px]"></i>
-            <span>Sesi (Login/Logout)</span>
-            <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${activeFilter === 'session' ? 'bg-blue-900 text-blue-100' : 'bg-slate-200 text-slate-700'}`}
-            >
-              {counts.session}
-            </span>
+            <span>Sesi (Login/Logout) ({counts.session})</span>
           </button>
 
           <button
             onClick={() => setActiveFilter('project')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 ${
               activeFilter === 'project'
-                ? 'bg-blue-800 text-white shadow-xs'
+                ? 'bg-blue-900 text-white'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            <i className="fa-solid fa-map-location-dot text-[10px]"></i>
-            <span>Survei & Proyek</span>
-            <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${activeFilter === 'project' ? 'bg-blue-900 text-blue-100' : 'bg-slate-200 text-slate-700'}`}
-            >
-              {counts.project}
-            </span>
+            <span>Survei & Proyek ({counts.project})</span>
           </button>
 
           <button
             onClick={() => setActiveFilter('logistic')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 ${
               activeFilter === 'logistic'
-                ? 'bg-blue-800 text-white shadow-xs'
+                ? 'bg-blue-900 text-white'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            <i className="fa-solid fa-boxes-stacked text-[10px]"></i>
-            <span>Logistik & Material</span>
-            <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${activeFilter === 'logistic' ? 'bg-blue-900 text-blue-100' : 'bg-slate-200 text-slate-700'}`}
-            >
-              {counts.logistic}
-            </span>
+            <span>Logistik & Material ({counts.logistic})</span>
           </button>
 
           <button
             onClick={() => setActiveFilter('finance')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 ${
               activeFilter === 'finance'
-                ? 'bg-blue-800 text-white shadow-xs'
+                ? 'bg-blue-900 text-white'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            <i className="fa-solid fa-receipt text-[10px]"></i>
-            <span>Keuangan & Dokumen</span>
-            <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${activeFilter === 'finance' ? 'bg-blue-900 text-blue-100' : 'bg-slate-200 text-slate-700'}`}
-            >
-              {counts.finance}
-            </span>
+            <span>Keuangan & Dokumen ({counts.finance})</span>
           </button>
         </div>
 
@@ -389,7 +386,7 @@ export const ActivityMonitoringFeed = ({ activities = [], onRefresh, isRefreshin
           <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
           <input
             type="text"
-            placeholder="Cari nama staf atau aksi..."
+            placeholder="Cari staf atau aksi"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-8 pr-8 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"

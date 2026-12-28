@@ -27,6 +27,7 @@ model Permission {
   id    Int              @id @default(autoincrement())
   name  String           @unique
   roles RolePermission[]
+  users UserPermission[]
 
   @@map("permissions")
 }
@@ -42,18 +43,29 @@ model RolePermission {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  name      String
-  username  String   @unique
-  email     String   @unique
-  password  String
-  role      String
-  roleLabel String   @map("role_label")
-  avatar    String
-  status    String   @default("Aktif")
-  createdAt DateTime @default(now()) @map("created_at")
+  id          Int              @id @default(autoincrement())
+  name        String
+  username    String           @unique
+  email       String           @unique
+  password    String
+  role        String
+  roleLabel   String           @map("role_label")
+  avatar      String
+  status      String           @default("Aktif")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  permissions UserPermission[]
 
   @@map("users")
+}
+
+model UserPermission {
+  userId       Int        @map("user_id")
+  permissionId Int        @map("permission_id")
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([userId, permissionId])
+  @@map("user_has_permissions")
 }
 
 model Client {

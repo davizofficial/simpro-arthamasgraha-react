@@ -29,15 +29,17 @@ export default function registerAuth(app, { db, logActivity, getUserPermissions 
     const passwordOk = bcrypt.compareSync(password, user ? user.password : DUMMY_HASH);
 
     if (!user || !passwordOk) {
+      await logActivity(identifier || 'Pengguna Tidak Dikenal', `Gagal masuk ke aplikasi (${identifier || '-'})`, 'Autentikasi Ditolak');
       return res.status(401).json({ success: false, error: INVALID_CREDENTIALS });
     }
     if (user.status !== 'Aktif') {
+      await logActivity(user.name, `Gagal masuk ke aplikasi (${user.username})`, 'Akun Nonaktif');
       return res.status(403).json({ success: false, error: 'Akun Anda dinonaktifkan oleh administrator' });
     }
 
-    const permissions = await getUserPermissions(user.role);
+    const permissions = await getUserPermissions(user.role, user.id);
     await requestContext.run({ user: { name: user.name } }, () =>
-      logActivity(user.name, 'Melakukan login ke sistem SIMPRO', user.role_label)
+      logActivity(user.name, `Berhasil masuk ke aplikasi (${user.username})`, user.role_label)
     );
 
     setSessionCookie(res, signSessionToken(user));
@@ -61,7 +63,7 @@ export default function registerAuth(app, { db, logActivity, getUserPermissions 
   app.post('/api/auth/logout', async (req, res) => {
     const user = await resolveUser(db, getUserPermissions, req);
     if (user) {
-      await requestContext.run({ user }, () => logActivity(user.name, 'Melakukan logout dari sistem SIMPRO', user.roleLabel));
+      await requestContext.run({ user }, () => logActivity(user.name, `Keluar (logout) dari aplikasi (${user.username})`, user.roleLabel));
     }
     clearSessionCookie(res);
     res.json({ success: true, message: 'Sesi berhasil diakhiri' });

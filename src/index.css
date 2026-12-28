@@ -125,7 +125,7 @@
   box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
 }
 
-/* Subtle page entrance motion (opacity-only so fixed modals stay viewport-centered) */
+/* Smooth modern slow-motion page & card transitions (~0.75s) */
 @keyframes motionEnter {
   from {
     opacity: 0;
@@ -136,7 +136,7 @@
 }
 
 .motion-page {
-  animation: motionEnter 0.18s ease-out both;
+  animation: motionEnter 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Smooth input transitions */

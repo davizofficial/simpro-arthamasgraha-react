@@ -13,8 +13,9 @@ function convertSqlToPostgres(sql) {
     out += ' ON CONFLICT DO NOTHING';
   }
 
-  // Case-insensitive LIKE parity with SQLite
+  // Case-insensitive LIKE parity with SQLite & scalar MAX(a, b) -> GREATEST(a, b)
   out = out.replace(/\bLIKE\b/gi, 'ILIKE');
+  out = out.replace(/\bMAX\s*\(\s*([^,()]+)\s*,\s*([^()]+)\s*\)/gi, 'GREATEST($1, $2)');
 
   // Replace ? placeholders with $1, $2, ... outside single-quoted string literals
   let idx = 0;

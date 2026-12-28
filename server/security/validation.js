@@ -180,13 +180,22 @@ export const schemas = {
       .max(12)
       .optional(),
   }),
+
+  'PUT /roles/:id/permissions': z.object({
+    permissions: z.array(text(80, 2)).max(100),
+  }),
+
+  'PUT /users/:id/permissions': z.object({
+    permissions: z.array(text(80, 2)).max(100).optional(),
+    reset: z.boolean().optional(),
+  }),
 };
 
 const toSchemaKey = (method, path) => {
   const normalized = path
     .replace(/\/+$/, '')
     .replace(/^\/proyek\/[^/]+\/laporan$/, '/progress')
-    .replace(/^\/(site-surveys|material-requests|equipments|users|clients)\/[^/]+(\/.*)?$/, '/$1/:id$2')
+    .replace(/^\/(site-surveys|material-requests|equipments|users|clients|roles)\/[^/]+(\/.*)?$/, '/$1/:id$2')
     .replace(/^\/proyek$/, '/projects')
     .replace(/^\/keuangan\/kas$/, '/finance');
   return `${method} ${normalized}`;

@@ -66,6 +66,8 @@ async function main() {
     'material_requests.view',
     'material_requests.create',
     'material_requests.edit',
+    'material_requests.delete',
+    'material_requests.approve',
     'equipments.view',
     'equipments.create',
     'equipments.edit',
